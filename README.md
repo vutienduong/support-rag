@@ -12,6 +12,38 @@ FastAPI app for internal support QA over support tickets, incident reports, runb
 
 Architecture diagram: [docs/architecture.md](docs/architecture.md)
 
+## Architecture Flow (Component Communication)
+
+```mermaid
+flowchart LR
+    A["Input Documents\n(tickets/incidents/runbooks/wiki)"] --> B["IngestionService\nChunking + ETL"]
+    B --> C["EmbeddingService\nOpenAI embeddings"]
+    C --> D["VectorStore\nQdrant upsert"]
+
+    U["User / Support Engineer"] -->|POST /query| API["FastAPI API Layer"]
+    API --> R["RAGService Retriever"]
+    R --> D
+    R --> C
+    R --> LLM["OpenAI LLM Synthesis"]
+    LLM --> API
+    API -->|answer + citations| U
+
+    U -->|POST /feedback| API
+    API --> F["FeedbackService"]
+    F -->|low rating + corrected answer| B
+
+    U -->|POST /evaluate| API
+    API --> E["EvaluationService\nGroundedness/Retrieval/Hallucination"]
+    E --> API
+```
+
+Communication summary:
+- `IngestionService` chunks and transforms raw docs, then requests vectors from `EmbeddingService`.
+- `VectorStore` persists vectors + metadata and serves top-k retrieval for `RAGService`.
+- `RAGService` combines retriever context with LLM generation and returns citations.
+- `FeedbackService` stores user feedback and can re-ingest corrections into the KB.
+- `EvaluationService` scores answer quality from retrieved context and expected docs.
+
 ## Tech Stack
 
 - Python + FastAPI
@@ -128,3 +160,13 @@ curl -X POST http://127.0.0.1:8000/feedback \
 - GitHub repo: ready
 - Architecture diagram: ready (`docs/architecture.md`)
 - Demo video: not recorded in this repository
+
+## Next Roadmap
+
+1. Build web UI for support agents (search panel, citation viewer, feedback form).
+2. Add auth + role-based access control for internal teams.
+3. Add background ETL jobs to sync from ticketing/wiki systems on schedule.
+4. Add hybrid retrieval (BM25 + vector) and reranking for better precision.
+5. Add automated evaluation dashboard with weekly trend reports.
+6. Add production observability (latency, token usage, retrieval hit quality, error alerts).
+7. Add prompt/version management and A/B testing for answer quality.
