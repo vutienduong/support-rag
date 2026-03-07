@@ -1,0 +1,46 @@
+{
+  "documents": [
+    {
+      "external_id": "incident-win2019-backup-vss",
+      "title": "Incident Report: Backup job fails on Windows Server 2019 after patch KB5039212",
+      "source_type": "incident_report",
+      "tags": ["backup", "windows-server-2019", "vss"],
+      "content": "Summary: Nightly backup jobs started failing on Windows Server 2019 after monthly patching. Error code was 0x80042306 and backup logs showed VSS writer timeout. Timeline: Failures began at 02:00 after maintenance window. Investigation: VSS service was running, but SQL Writer and System Writer were in retry state. Root cause: stale VSS snapshot chain and insufficient shadow storage on volume C. Resolution: delete old snapshots, increase shadow storage to 20 percent, restart VSS and dependent services, rerun backup. Prevention: add pre-backup VSS writer health check and weekly shadow storage audit."
+    },
+    {
+      "external_id": "ticket-backup-agent-path",
+      "title": "Support Ticket: Backup agent cannot access destination path",
+      "source_type": "support_ticket",
+      "tags": ["backup", "permissions", "windows"],
+      "content": "Customer reported backup failure with message access denied for destination \\\\backup-nas\\nightly\\srv19. Service account DOMAIN\\svc_backup lost share permissions after AD group cleanup. Fix was to restore read-write permissions and verify credential mapping in backup agent."
+    },
+    {
+      "external_id": "runbook-win-backup-troubleshoot",
+      "title": "Runbook: Troubleshoot Windows backup failures",
+      "source_type": "runbook",
+      "tags": ["runbook", "backup", "windows-server-2019"],
+      "content": "Step 1: Validate backup service account permissions for local volumes and remote destination. Step 2: Check Event Viewer Application and System logs for VSS errors and codes 0x80042306, 0x8004230f. Step 3: Run vssadmin list writers and confirm all writers are stable with no error. Step 4: Run vssadmin list shadowstorage and ensure enough space on source volume. Step 5: Restart Volume Shadow Copy and Microsoft Software Shadow Copy Provider services if writers are failed. Step 6: Retry backup with debug logging enabled. If still failing, rotate snapshots with vssadmin delete shadows and escalate to storage team."
+    },
+    {
+      "external_id": "wiki-backup-best-practices",
+      "title": "Wiki: Backup best practices for Windows workloads",
+      "source_type": "wiki_doc",
+      "tags": ["wiki", "backup", "best-practices"],
+      "content": "Use dedicated service accounts with least privilege, monitor backup success SLA, and keep retention policy aligned with storage quotas. For Windows Server 2019, include periodic VSS health checks and avoid running heavy I O jobs during snapshot windows."
+    },
+    {
+      "external_id": "incident-linux-nfs-timeout",
+      "title": "Incident Report: Linux backup timeout on NFS mount",
+      "source_type": "incident_report",
+      "tags": ["linux", "backup", "nfs"],
+      "content": "Backups for Ubuntu hosts timed out due to NFS latency spikes from storage network congestion. Mitigation included mount option tuning and backup window shift. This incident is unrelated to VSS and Windows Server."
+    },
+    {
+      "external_id": "ticket-win-firewall-block",
+      "title": "Support Ticket: Backup server blocked by firewall policy",
+      "source_type": "support_ticket",
+      "tags": ["windows", "firewall", "network"],
+      "content": "A temporary firewall policy blocked TCP 10000 between media server and client node, causing transport errors. Restoring policy allowed backup stream to continue."
+    }
+  ]
+}

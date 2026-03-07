@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.qdrant/
+app/data/feedback.jsonl
