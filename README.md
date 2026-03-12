@@ -101,6 +101,9 @@ uvicorn app.main:app --reload
 
 - `GET /health`
 - `GET /agent` (support agent web console)
+- `GET /auth/me` (current user context + role)
+- `GET /sync/status` (sync config/status, admin only)
+- `POST /sync/run` (manual sync run, admin only)
 - `POST /ingest` (custom documents)
 - `POST /ingest/sample` (sample dataset)
 - `POST /query` (RAG answer + citations)
@@ -119,6 +122,47 @@ The UI includes:
 - Answer panel with citations and retrieval score.
 - One-click quality evaluation for groundedness/hallucination.
 - Feedback form connected to the existing feedback loop.
+- Token input + `Who Am I` check for auth-enabled mode.
+
+## Auth and RBAC
+
+Auth is token-based and can be enabled via environment variables.
+
+- `AUTH_ENABLED=false` (default): all requests run as local admin for development.
+- `AUTH_ENABLED=true`: request must include `Authorization: Bearer <token>`.
+- `AUTH_TOKENS` is a JSON map from token to user profile, for example:
+
+```json
+{
+  "admin-dev-token": { "username": "admin", "role": "admin" },
+  "agent-dev-token": { "username": "agent", "role": "agent" },
+  "viewer-dev-token": { "username": "viewer", "role": "viewer" }
+}
+```
+
+Role permissions:
+
+- `viewer`: `GET /agent`, `GET /auth/me`, `POST /query`, `POST /evaluate`
+- `agent`: viewer permissions + `POST /feedback`
+- `admin`: agent permissions + ingest and sync endpoints
+
+## Background Sync ETL
+
+This project now supports scheduled sync jobs.
+
+- Source config file: `app/data/sync_sources.json`
+- External feed files: `app/data/external_sources/*.json`
+- Sync state file: `app/data/sync_state.json`
+- Toggle scheduler:
+  - `SYNC_ENABLED=true`
+  - `SYNC_INTERVAL_SECONDS=900` (example: run every 15 minutes)
+
+Manual sync run (admin):
+
+```bash
+curl -X POST http://127.0.0.1:8000/sync/run \\
+  -H 'Authorization: Bearer admin-dev-token'
+```
 
 ## Demo Flow
 
@@ -168,6 +212,7 @@ curl -X POST http://127.0.0.1:8000/feedback \
 
 - Without `OPENAI_API_KEY`, the app still works using deterministic local embeddings and retrieval-only fallback answer.
 - Feedback with `rating <= 2` and `corrected_answer` is auto-ingested as `feedback_correction` knowledge.
+- Auth and sync are both backward-compatible defaults (`AUTH_ENABLED=false`, `SYNC_ENABLED=false`).
 
 ## Deliverables Status
 
@@ -178,8 +223,8 @@ curl -X POST http://127.0.0.1:8000/feedback \
 ## Next Roadmap
 
 1. [x] Build web UI for support agents (search panel, citation viewer, feedback form).
-2. [ ] Add auth + role-based access control for internal teams.
-3. [ ] Add background ETL jobs to sync from ticketing/wiki systems on schedule.
+2. [x] Add auth + role-based access control for internal teams.
+3. [x] Add background ETL jobs to sync from ticketing/wiki systems on schedule.
 4. [ ] Add hybrid retrieval (BM25 + vector) and reranking for better precision.
 5. [ ] Add automated evaluation dashboard with weekly trend reports.
 6. [ ] Add production observability (latency, token usage, retrieval hit quality, error alerts).

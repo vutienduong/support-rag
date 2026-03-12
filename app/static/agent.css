@@ -100,6 +100,23 @@ p {
   flex-wrap: wrap;
 }
 
+.auth-row {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.auth-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auth-controls input {
+  flex: 1;
+  min-width: 240px;
+}
+
 .query-form,
 .feedback-form {
   display: grid;

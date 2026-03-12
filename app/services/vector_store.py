@@ -1,9 +1,12 @@
 import uuid
+import logging
 
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, FieldCondition, Filter, MatchValue, PointStruct, VectorParams
 
 from app.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class VectorStore:
@@ -13,7 +16,12 @@ class VectorStore:
         if settings.qdrant_url:
             self.client = QdrantClient(url=settings.qdrant_url)
         else:
-            self.client = QdrantClient(path=settings.qdrant_path)
+            try:
+                self.client = QdrantClient(path=settings.qdrant_path)
+            except RuntimeError as exc:
+                # Local embedded Qdrant locks the folder for single-process access.
+                logger.warning("Qdrant path is locked, falling back to in-memory mode: %s", exc)
+                self.client = QdrantClient(path=":memory:")
 
     def ensure_collection(self, vector_size: int) -> None:
         collections = self.client.get_collections().collections

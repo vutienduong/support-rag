@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "name": "ticketing-system",
+      "source_type": "support_ticket",
+      "file": "app/data/external_sources/tickets_feed.json"
+    },
+    {
+      "name": "incident-system",
+      "source_type": "incident_report",
+      "file": "app/data/external_sources/incidents_feed.json"
+    },
+    {
+      "name": "wiki-system",
+      "source_type": "wiki_doc",
+      "file": "app/data/external_sources/wiki_feed.json"
+    }
+  ]
+}

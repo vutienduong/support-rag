@@ -1,8 +1,8 @@
-# PLAN - Roadmap Next Step Implementation
+# PLAN - Roadmap Implementation Progress
 
 Last updated: 2026-03-12 (Asia/Ho_Chi_Minh)
 
-## Scope
+## Phase 1 Scope (Completed)
 
 Implement Roadmap item #1 from `README.md`: build a web UI for support agents with search panel, citation viewer, and feedback form.
 
@@ -40,3 +40,46 @@ Implement Roadmap item #1 from `README.md`: build a web UI for support agents wi
 
 - Test command: `.venv/bin/pytest -q`
 - Result: `4 passed`
+
+---
+
+## Phase 2 Scope (In Progress)
+
+Implement Roadmap items #2 and #3:
+
+- #2 Add auth + role-based access control for internal teams.
+- #3 Add background ETL jobs to sync from ticketing/wiki systems on schedule.
+
+## Phase 2 Progress
+
+- [x] Define scope and permission matrix
+- [x] Implement auth service (token-based)
+- [x] Enforce RBAC on endpoints
+- [x] Implement sync service and source/state files
+- [x] Add scheduled background sync loop + manual sync endpoint
+- [x] Update web UI to send auth token
+- [x] Update README
+- [x] Run tests/smoke checks
+- [x] Auto commit changes
+
+## Phase 2 Notes
+
+- Backward compatibility: auth is disabled by default for local development.
+- When auth is enabled, tokens map to roles: `viewer`, `agent`, `admin`.
+
+## Phase 2 Implemented
+
+- Added token-based auth service and user context endpoint (`GET /auth/me`).
+- Added RBAC guards across ingest/query/feedback/evaluate/sync routes.
+- Added sync service with source feeds and change-state tracking:
+  - `app/data/sync_sources.json`
+  - `app/data/external_sources/*.json`
+  - `app/data/sync_state.json`
+- Added scheduled sync loop (`SYNC_ENABLED`, `SYNC_INTERVAL_SECONDS`) and manual run endpoint (`POST /sync/run`).
+- Extended agent UI with token input, `Who Am I`, and `Run Sync Now`.
+- Updated README with auth/RBAC and sync ETL usage.
+
+## Phase 2 Validation
+
+- Test command: `.venv/bin/pytest -q`
+- Result: `7 passed`

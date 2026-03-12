@@ -24,7 +24,18 @@
         </p>
         <div class="hero-actions">
           <button id="ingestSampleBtn" class="btn btn-primary">Ingest Sample Dataset</button>
+          <button id="syncRunBtn" class="btn btn-secondary">Run Sync Now (Admin)</button>
           <span id="ingestStatus" class="muted">Dataset not loaded in this session.</span>
+          <span id="syncStatus" class="muted">Sync not triggered yet.</span>
+        </div>
+        <div class="auth-row">
+          <label for="apiToken">API Token (optional when AUTH is off)</label>
+          <div class="auth-controls">
+            <input id="apiToken" placeholder="Bearer token for AUTH_ENABLED=true" />
+            <button type="button" id="saveTokenBtn" class="btn btn-secondary">Save Token</button>
+            <button type="button" id="whoamiBtn" class="btn btn-secondary">Who Am I</button>
+          </div>
+          <span id="authStatus" class="muted">Auth status unknown.</span>
         </div>
       </header>
 

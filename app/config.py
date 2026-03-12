@@ -25,6 +25,21 @@ class Settings(BaseSettings):
     chunk_overlap: int = Field(default=120, alias="CHUNK_OVERLAP")
     default_top_k: int = Field(default=5, alias="DEFAULT_TOP_K")
 
+    auth_enabled: bool = Field(default=False, alias="AUTH_ENABLED")
+    auth_tokens: str = Field(
+        default=(
+            '{"admin-dev-token":{"username":"admin","role":"admin"},'
+            '"agent-dev-token":{"username":"agent","role":"agent"},'
+            '"viewer-dev-token":{"username":"viewer","role":"viewer"}}'
+        ),
+        alias="AUTH_TOKENS",
+    )
+
+    sync_enabled: bool = Field(default=False, alias="SYNC_ENABLED")
+    sync_interval_seconds: int = Field(default=900, alias="SYNC_INTERVAL_SECONDS")
+    sync_sources_file: str = Field(default="app/data/sync_sources.json", alias="SYNC_SOURCES_FILE")
+    sync_state_file: str = Field(default="app/data/sync_state.json", alias="SYNC_STATE_FILE")
+
 
 @lru_cache
 def get_settings() -> Settings:

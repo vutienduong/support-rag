@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 
 SourceType = Literal["support_ticket", "incident_report", "runbook", "wiki_doc", "feedback_correction"]
+RoleType = Literal["viewer", "agent", "admin"]
 
 
 class DocumentInput(BaseModel):
@@ -82,3 +83,29 @@ class FeedbackEntry(BaseModel):
     rating: int
     comment: str | None
     corrected_answer: str | None
+
+
+class UserContext(BaseModel):
+    username: str
+    role: RoleType
+    auth_enabled: bool
+
+
+class AuthMeResponse(BaseModel):
+    username: str
+    role: RoleType
+    auth_enabled: bool
+
+
+class SyncRunResponse(BaseModel):
+    sources_processed: int
+    documents_seen: int
+    documents_ingested: int
+    chunks_ingested: int
+    run_at: datetime
+
+
+class SyncStatusResponse(BaseModel):
+    enabled: bool
+    interval_seconds: int
+    state_file: str

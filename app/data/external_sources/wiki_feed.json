@@ -1,0 +1,10 @@
+{
+  "documents": [
+    {
+      "external_id": "ext-wiki-001",
+      "title": "Wiki: Backup service account checklist",
+      "tags": ["wiki", "permissions", "ops"],
+      "content": "Checklist: validate local admin rights where required, verify read-write on destination path, rotate credentials through secret vault, and run monthly permission audit."
+    }
+  ]
+}

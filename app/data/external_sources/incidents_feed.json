@@ -1,0 +1,10 @@
+{
+  "documents": [
+    {
+      "external_id": "ext-incident-001",
+      "title": "Incident: VSS writers failed after cumulative update",
+      "tags": ["vss", "windows-server-2019", "incident"],
+      "content": "After monthly patching, backup jobs failed with VSS writer errors and timeout code 0x80042306. Team resolved by restarting VSS chain and increasing shadow storage."
+    }
+  ]
+}

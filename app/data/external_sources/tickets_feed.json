@@ -1,0 +1,16 @@
+{
+  "documents": [
+    {
+      "external_id": "ext-ticket-001",
+      "title": "Ticket: Scheduled backup skips SQL writer",
+      "tags": ["backup", "sql", "windows"],
+      "content": "User reports scheduled backup completed with warnings and skipped SQL writer on Windows Server 2019. Investigation showed SQL Writer service was disabled after hardening baseline update."
+    },
+    {
+      "external_id": "ext-ticket-002",
+      "title": "Ticket: Backup destination share intermittently unavailable",
+      "tags": ["backup", "network-share"],
+      "content": "Intermittent backup failures due to SMB session drops when NAS rotates authentication tokens. Workaround is reconnect script before backup window."
+    }
+  ]
+}

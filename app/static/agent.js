@@ -5,7 +5,9 @@ const state = {
 };
 
 const ingestSampleBtn = document.getElementById("ingestSampleBtn");
+const syncRunBtn = document.getElementById("syncRunBtn");
 const ingestStatus = document.getElementById("ingestStatus");
+const syncStatus = document.getElementById("syncStatus");
 const queryForm = document.getElementById("queryForm");
 const evaluateBtn = document.getElementById("evaluateBtn");
 const answerBox = document.getElementById("answer");
@@ -18,6 +20,12 @@ const feedbackForm = document.getElementById("feedbackForm");
 const submitFeedbackBtn = document.getElementById("submitFeedbackBtn");
 const feedbackStatus = document.getElementById("feedbackStatus");
 const toast = document.getElementById("toast");
+const apiTokenInput = document.getElementById("apiToken");
+const saveTokenBtn = document.getElementById("saveTokenBtn");
+const whoamiBtn = document.getElementById("whoamiBtn");
+const authStatus = document.getElementById("authStatus");
+
+const TOKEN_STORAGE_KEY = "support-copilot-api-token";
 
 function showToast(message, timeout = 2600) {
   toast.textContent = message;
@@ -27,13 +35,28 @@ function showToast(message, timeout = 2600) {
   }, timeout);
 }
 
-async function callApi(path, payload) {
+function authHeaders() {
+  const token = String(apiTokenInput.value || "").trim();
+  if (!token) {
+    return {};
+  }
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+}
+
+async function callApi(path, { method = "POST", payload = null } = {}) {
+  const headers = {
+    ...authHeaders(),
+  };
+  if (payload !== null) {
+    headers["Content-Type"] = "application/json";
+  }
+
   const response = await fetch(path, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
+    method,
+    headers,
+    body: payload === null ? undefined : JSON.stringify(payload),
   });
 
   const body = await response.json().catch(() => ({}));
@@ -80,7 +103,7 @@ ingestSampleBtn.addEventListener("click", async () => {
   ingestStatus.textContent = "Ingesting sample dataset...";
 
   try {
-    const result = await callApi("/ingest/sample", {});
+    const result = await callApi("/ingest/sample", { payload: {} });
     ingestStatus.textContent = `Loaded ${result.ingested_documents} documents (${result.ingested_chunks} chunks).`;
     showToast("Sample dataset ingested.");
   } catch (error) {
@@ -88,6 +111,21 @@ ingestSampleBtn.addEventListener("click", async () => {
     showToast(`Ingestion failed: ${error.message}`, 3800);
   } finally {
     ingestSampleBtn.disabled = false;
+  }
+});
+
+syncRunBtn.addEventListener("click", async () => {
+  syncRunBtn.disabled = true;
+  syncStatus.textContent = "Running sync...";
+  try {
+    const result = await callApi("/sync/run", { payload: {} });
+    syncStatus.textContent = `Sync done: ${result.documents_ingested}/${result.documents_seen} docs updated, ${result.chunks_ingested} chunks.`;
+    showToast("Sync completed.");
+  } catch (error) {
+    syncStatus.textContent = `Sync failed: ${error.message}`;
+    showToast(`Sync failed: ${error.message}`, 3800);
+  } finally {
+    syncRunBtn.disabled = false;
   }
 });
 
@@ -114,7 +152,7 @@ queryForm.addEventListener("submit", async (event) => {
       top_k: topK,
       doc_types: selectedDocTypes.length ? selectedDocTypes : null,
     };
-    const result = await callApi("/query", payload);
+    const result = await callApi("/query", { payload });
 
     state.question = question;
     state.answer = result.answer || "No answer generated.";
@@ -142,9 +180,11 @@ evaluateBtn.addEventListener("click", async () => {
 
   try {
     const result = await callApi("/evaluate", {
-      question: state.question,
-      answer: state.answer,
-      top_k: Number(document.getElementById("topK").value || 5),
+      payload: {
+        question: state.question,
+        answer: state.answer,
+        top_k: Number(document.getElementById("topK").value || 5),
+      },
     });
 
     groundednessEl.textContent = result.groundedness;
@@ -176,11 +216,13 @@ feedbackForm.addEventListener("submit", async (event) => {
 
   try {
     const result = await callApi("/feedback", {
-      question: state.question,
-      answer: state.answer,
-      rating,
-      comment: comment || null,
-      corrected_answer: correctedAnswer || null,
+      payload: {
+        question: state.question,
+        answer: state.answer,
+        rating,
+        comment: comment || null,
+        corrected_answer: correctedAnswer || null,
+      },
     });
 
     const autoIngested = result.ingested_as_knowledge ? " and ingested as new knowledge" : "";
@@ -194,3 +236,33 @@ feedbackForm.addEventListener("submit", async (event) => {
 });
 
 updateFeedbackAvailability();
+
+saveTokenBtn.addEventListener("click", () => {
+  const token = String(apiTokenInput.value || "").trim();
+  if (token) {
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    authStatus.textContent = "Token saved locally in browser.";
+    showToast("Token saved.");
+    return;
+  }
+  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  authStatus.textContent = "Token removed.";
+  showToast("Token removed.");
+});
+
+whoamiBtn.addEventListener("click", async () => {
+  try {
+    const profile = await callApi("/auth/me", { method: "GET" });
+    authStatus.textContent = `Logged as ${profile.username} (${profile.role}), auth_enabled=${profile.auth_enabled}.`;
+    showToast("Auth check completed.");
+  } catch (error) {
+    authStatus.textContent = `Auth check failed: ${error.message}`;
+    showToast(`Auth check failed: ${error.message}`, 3800);
+  }
+});
+
+const savedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+if (savedToken) {
+  apiTokenInput.value = savedToken;
+  authStatus.textContent = "Loaded saved token from browser.";
+}
