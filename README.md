@@ -100,11 +100,25 @@ uvicorn app.main:app --reload
 ## API Endpoints
 
 - `GET /health`
+- `GET /agent` (support agent web console)
 - `POST /ingest` (custom documents)
 - `POST /ingest/sample` (sample dataset)
 - `POST /query` (RAG answer + citations)
 - `POST /feedback` (store feedback and optionally re-ingest correction)
 - `POST /evaluate` (groundedness/retrieval/hallucination)
+
+## Agent UI
+
+After starting the API, open:
+
+`http://127.0.0.1:8000/agent`
+
+The UI includes:
+
+- Search panel for support questions with optional source filters.
+- Answer panel with citations and retrieval score.
+- One-click quality evaluation for groundedness/hallucination.
+- Feedback form connected to the existing feedback loop.
 
 ## Demo Flow
 
@@ -163,10 +177,10 @@ curl -X POST http://127.0.0.1:8000/feedback \
 
 ## Next Roadmap
 
-1. Build web UI for support agents (search panel, citation viewer, feedback form).
-2. Add auth + role-based access control for internal teams.
-3. Add background ETL jobs to sync from ticketing/wiki systems on schedule.
-4. Add hybrid retrieval (BM25 + vector) and reranking for better precision.
-5. Add automated evaluation dashboard with weekly trend reports.
-6. Add production observability (latency, token usage, retrieval hit quality, error alerts).
-7. Add prompt/version management and A/B testing for answer quality.
+1. [x] Build web UI for support agents (search panel, citation viewer, feedback form).
+2. [ ] Add auth + role-based access control for internal teams.
+3. [ ] Add background ETL jobs to sync from ticketing/wiki systems on schedule.
+4. [ ] Add hybrid retrieval (BM25 + vector) and reranking for better precision.
+5. [ ] Add automated evaluation dashboard with weekly trend reports.
+6. [ ] Add production observability (latency, token usage, retrieval hit quality, error alerts).
+7. [ ] Add prompt/version management and A/B testing for answer quality.

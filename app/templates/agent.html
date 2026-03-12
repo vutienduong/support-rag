@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internal Support Copilot - Agent Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/agent.css" />
+  </head>
+  <body>
+    <div class="bg-layer"></div>
+    <main class="page">
+      <header class="hero card reveal">
+        <p class="eyebrow">Support RAG</p>
+        <h1>Internal Support Copilot</h1>
+        <p>
+          Ask operational questions, inspect citations, evaluate answer quality, and submit feedback that improves
+          the knowledge base.
+        </p>
+        <div class="hero-actions">
+          <button id="ingestSampleBtn" class="btn btn-primary">Ingest Sample Dataset</button>
+          <span id="ingestStatus" class="muted">Dataset not loaded in this session.</span>
+        </div>
+      </header>
+
+      <section class="card reveal">
+        <h2>1) Ask Question</h2>
+        <form id="queryForm" class="query-form">
+          <label for="question">Question</label>
+          <textarea
+            id="question"
+            name="question"
+            rows="4"
+            placeholder="Why backup job fails on Windows Server 2019?"
+            required
+          ></textarea>
+
+          <div class="form-grid">
+            <div>
+              <label for="topK">Top K retrieval</label>
+              <select id="topK" name="topK">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+            <fieldset>
+              <legend>Source filters (optional)</legend>
+              <label><input type="checkbox" name="docType" value="support_ticket" /> Ticket</label>
+              <label><input type="checkbox" name="docType" value="incident_report" /> Incident</label>
+              <label><input type="checkbox" name="docType" value="runbook" /> Runbook</label>
+              <label><input type="checkbox" name="docType" value="wiki_doc" /> Wiki</label>
+              <label><input type="checkbox" name="docType" value="feedback_correction" /> Feedback</label>
+            </fieldset>
+          </div>
+
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary">Ask Copilot</button>
+            <button type="button" id="evaluateBtn" class="btn btn-secondary" disabled>Evaluate Last Answer</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="layout reveal">
+        <article class="card answer-panel">
+          <h2>2) Answer</h2>
+          <div id="answer" class="answer-box">No answer yet.</div>
+          <div id="metrics" class="metrics hidden">
+            <h3>Quality Metrics</h3>
+            <ul>
+              <li><span>Groundedness</span><strong id="groundedness">-</strong></li>
+              <li><span>Retrieval Accuracy</span><strong id="retrievalAccuracy">-</strong></li>
+              <li><span>Hallucination Rate</span><strong id="hallucinationRate">-</strong></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card citations-panel">
+          <h2>3) Citations</h2>
+          <p class="muted">Retrieved evidence chunks used for generation.</p>
+          <div id="citations" class="citations-list">
+            <p class="muted">No citations yet.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="card reveal">
+        <h2>4) Feedback Loop</h2>
+        <form id="feedbackForm" class="feedback-form">
+          <div class="form-grid">
+            <div>
+              <label for="rating">Rating</label>
+              <select id="rating" name="rating" required>
+                <option value="5">5 - Very useful</option>
+                <option value="4">4 - Useful</option>
+                <option value="3">3 - Neutral</option>
+                <option value="2">2 - Incorrect / incomplete</option>
+                <option value="1">1 - Misleading</option>
+              </select>
+            </div>
+            <div>
+              <label for="comment">Comment</label>
+              <input id="comment" name="comment" placeholder="Optional feedback notes" />
+            </div>
+          </div>
+
+          <label for="correctedAnswer">Corrected Answer (recommended when rating <= 2)</label>
+          <textarea id="correctedAnswer" name="correctedAnswer" rows="4" placeholder="Provide corrected answer..."></textarea>
+
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary" id="submitFeedbackBtn" disabled>Submit Feedback</button>
+            <span id="feedbackStatus" class="muted">Ask a question first to enable feedback.</span>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/static/agent.js"></script>
+  </body>
+</html>

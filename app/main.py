@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.models import (
@@ -35,11 +39,20 @@ evaluation_service = EvaluationService()
 feedback_service = FeedbackService(ingestion_service=ingestion_service)
 
 app = FastAPI(title=settings.app_name)
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+TEMPLATE_DIR = BASE_DIR / "templates"
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/")
 def root() -> dict[str, str]:
     return {"app": settings.app_name, "status": "ready"}
+
+
+@app.get("/agent")
+def agent_console() -> FileResponse:
+    return FileResponse(TEMPLATE_DIR / "agent.html")
 
 
 @app.get("/health")

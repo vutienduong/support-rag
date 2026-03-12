@@ -12,6 +12,12 @@ def test_health() -> None:
     assert response.json()["status"] == "ok"
 
 
+def test_agent_ui_page() -> None:
+    response = client.get("/agent")
+    assert response.status_code == 200
+    assert "Internal Support Copilot - Agent Console" in response.text
+
+
 def test_ingest_and_query_flow() -> None:
     ingest_response = client.post("/ingest/sample")
     assert ingest_response.status_code == 200
